@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PriorKey by Quantum Pillar | Revise what matters first</title>
+<meta name="description" content="Upload your syllabus and old papers. Get important questions and a short revision sheet.">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<div class="wrap">
+<header><div><div class="logo">Prior<span>Key</span></div><div class="by">by <b>Quantum Pillar</b></div></div><span id="badge" class="badge" hidden></span></header>
+<div class="printhead"><div class="logo">Prior<span>Key</span></div><div>by Quantum Pillar · Revision sheet</div></div>
+<section class="hero">
+  <div class="eyebrow">A QUANTUM PILLAR TOOL</div>
+  <h1>Old papers in.<br><b>Smart revision</b> out.</h1>
+  <p>See which topics were asked most, then revise from a short sheet with important questions and answers.</p>
+  <button id="sample" type="button" class="alt">See a sample result</button>
+</section>
+
+<section id="paywall" class="card" hidden>
+  <h2>Get your 30-day pass</h2>
+  <div class="price">₹29</div>
+  <p class="mute">One payment for 30 days. No auto-renewal. You use your own Gemini API key; any Google charges on that key are separate.</p>
+  <label class="check"><input type="checkbox" id="agree"> <span>I am 18 or older and accept the <a href="/terms" target="_blank">Terms and refund rules</a>.</span></label>
+  <button id="buy" type="button">Pay ₹29</button>
+  <p id="paymsg" role="status"></p>
+  <details><summary>Already paid? Restore access</summary>
+    <label>Payment ID (starts with pay_)<input id="rid" autocomplete="off"></label>
+    <label>Email or phone used to pay<input id="rcontact"></label>
+    <button id="restore" type="button" class="alt">Restore access</button>
+  </details>
+</section>
+
+<div id="setup" hidden>
+<section class="card">
+  <h2><span class="num">1</span>Add your own Gemini API key</h2>
+  <details><summary>How to get a key (2 minutes)</summary>
+    <ol>
+      <li>Open <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">Google AI Studio: API keys</a>. You must be 18 or older.</li>
+      <li>Sign in with your Google account and accept the terms.</li>
+      <li>Click <b>Create API key</b>.</li>
+      <li>Click the copy icon.</li>
+      <li>Paste it in the box below.</li>
+    </ol>
+    <p class="mute">A Gemini Pro subscription in the Gemini app does not by itself raise your API key's limit. The limit depends on the key's billing tier.</p>
+  </details>
+  <label>Your API key<input type="password" id="key" autocomplete="off" spellcheck="false" placeholder="Paste your key"></label>
+  <label class="check"><input type="checkbox" id="remember"> <span>Remember on this device (leave off on a shared computer)</span></label>
+  <button id="forget" type="button" class="alt">Remove my key</button>
+  <details><summary>Advanced: choose model</summary>
+    <label>Model<select id="model"><option value="gemini-3.1-flash-lite">Gemini 3.1 Flash-Lite (recommended)</option><option value="gemini-3.8-flash">Gemini 3.8 Flash (may be slower)</option><option value="custom">Other model</option></select></label>
+    <label id="custombox" hidden>Model ID<input id="custom" placeholder="gemini-..."></label>
+  </details>
+</section>
+
+<form id="form" class="card">
+  <h2><span class="num">2</span>Upload your files</h2>
+  <label>Old question papers (one PDF per year)<input type="file" name="papers" accept="application/pdf" multiple required></label>
+  <label>Syllabus and paper pattern<input type="file" name="syllabus" accept="application/pdf" multiple required></label>
+  <label>Notes (optional)<input type="file" name="notes" accept="application/pdf" multiple></label>
+  <small>PDF only, 4 MB in total. No names, roll numbers or personal details.</small>
+  <label>Mode<select name="mode"><option value="full">Full mode: about 5 pages</option><option value="pass">Pass mode: essentials only</option></select></label>
+  <label>Language<select name="language"><option>English</option><option>Hindi</option><option>Hinglish</option></select></label>
+  <label class="check"><input type="checkbox" required> <span>I am 18 or older and agree that my files and key are sent through this server to Google. <a href="/privacy" target="_blank">Privacy</a></span></label>
+  <button id="go">Make my sheet</button>
+  <p id="msg" role="status"></p>
+</form>
+</div>
+
+<section id="result" hidden>
+  <div id="sampletag" class="note" hidden><b>Sample only.</b> This is made-up data, not your files.</div>
+  <div class="card"><h2>Topics by past papers</h2><table><thead><tr><th>Topic</th><th>Asked in</th><th>Marks</th></tr></thead><tbody id="topics"></tbody></table></div>
+  <div class="card"><h2>Important questions</h2><div id="questions"></div></div>
+  <div class="card"><h2>Quick revision</h2><div id="revision"></div></div>
+  <div id="warnings"></div>
+  <p class="mute">These are likely questions, not guaranteed ones. AI can make mistakes, so check answers with your book.</p>
+  <button id="print" type="button" class="noprint">Save as PDF</button>
+  <div id="tester" class="card"><h2>Check the match</h2>
+    <p>Upload a paper you did <b>not</b> use above to see how much the sheet covered.</p>
+    <input type="file" id="hidden" accept="application/pdf" aria-label="Unused paper">
+    <button id="testbtn" type="button">Check match</button><div id="score" role="status"></div>
+  </div>
+</section>
+<section class="card about"><h2>About PriorKey</h2><p>PriorKey is a student exam-revision tool built under <b>Quantum Pillar</b>, a technology company building software, intelligent systems and digital platforms.</p></section>
+<footer class="mute"><div><b>PriorKey</b> is a product of <b>Quantum Pillar</b>.</div><div class="noprint"><a href="/privacy">Privacy</a> · <a href="/terms">Terms and refunds</a> <span id="support"></span></div></footer>
+</div>
+<script src="/app.js"></script>
+</body>
+</html>
