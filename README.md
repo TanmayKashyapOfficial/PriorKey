@@ -18,7 +18,7 @@ AI-assisted exam revision that turns past question papers into a focused study p
 
 [Overview](#overview) · [Features](#features) · [How it works](#how-it-works) · [Getting started](#getting-started) · [Security](#security-and-privacy)
 
-<img src="docs/preview.png" alt="PriorKey on a phone screen" width="320">
+<img src="preview.png" alt="PriorKey on a phone screen" width="320">
 
 </div>
 
