@@ -52,7 +52,8 @@ def _ask(prompt, files, schema, key, model):
     client = genai.Client(api_key=key)
     parts = []
     for label, name, data in files:
-        parts.append(f"FILE ({label}): {re.sub(r'[^\w .()-]', '_', name or 'file.pdf')[:80]}")
+        safe = re.sub(r"[^\w .()-]", "_", name or "file.pdf")[:80]
+        parts.append(f"FILE ({label}): {safe}")
         parts.append(types.Part.from_bytes(data=data, mime_type="application/pdf"))
     parts.append(prompt)
     response = client.models.generate_content(
