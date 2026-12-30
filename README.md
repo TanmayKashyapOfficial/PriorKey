@@ -8,6 +8,8 @@ AI-assisted exam revision that turns past question papers into a focused study p
 
 **A [Quantum Pillar](#about-quantum-pillar) product**
 
+**Live site: [prior-key.vercel.app](https://prior-key.vercel.app)**
+
 ![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)
 ![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)
 ![Gemini API](https://img.shields.io/badge/Google%20Gemini-API-007AFF)
@@ -16,7 +18,7 @@ AI-assisted exam revision that turns past question papers into a focused study p
 
 [Overview](#overview) · [Features](#features) · [How it works](#how-it-works) · [Getting started](#getting-started) · [Security](#security-and-privacy)
 
-<img src="docs/preview.png" alt="PriorKey on a phone screen" width="320">
+<img src="preview.png" alt="PriorKey website on a computer screen" width="800">
 
 </div>
 
