@@ -11,10 +11,19 @@
 <header><div><div class="logo">Prior<span>Key</span></div><div class="by">by <b>Quantum Pillar</b></div></div><span id="badge" class="badge" hidden></span></header>
 <div class="printhead"><div class="logo">Prior<span>Key</span></div><div>by Quantum Pillar · Revision sheet</div></div>
 <section class="hero">
-  <div class="eyebrow">A QUANTUM PILLAR TOOL</div>
-  <h1>Old papers in.<br><b>Smart revision</b> out.</h1>
-  <p>See which topics were asked most, then revise from a short sheet with important questions and answers.</p>
-  <button id="sample" type="button" class="alt">See a sample result</button>
+  <div class="hero-copy">
+    <p class="eyebrow">PriorKey / exam sprint</p>
+    <h1>Know what to revise<br>before the night gets late.</h1>
+    <p>Build a short, evidence-backed study plan from your syllabus and past papers. PriorKey shows why each topic made the list.</p>
+    <div class="hero-actions"><button id="sample" type="button">Open the sample desk</button><span>Try it without uploading files</span></div>
+  </div>
+  <aside class="paper-slip" aria-label="Sample topic evidence">
+    <span class="slip-label">Paper trail</span>
+    <strong>Normalization</strong>
+    <p>Found in 3 of 3 papers<br>25 marks across the set</p>
+    <div class="slip-rule"></div>
+    <span class="slip-foot">A repeat is a clue, not a promise.</span>
+  </aside>
 </section>
 
 <section id="paywall" class="card" hidden>
@@ -32,6 +41,13 @@
 </section>
 
 <div id="setup" hidden>
+<section class="card sprint-settings">
+  <div><p class="eyebrow">Your exam window</p><h2>Set a plan that fits your week</h2><p class="mute">These details shape your daily review queue. You can change them any time.</p></div>
+  <div class="settings-grid">
+    <label>Exam date<input id="exam-date" type="date"></label>
+    <label>Study time each day<select id="daily-minutes"><option value="20">20 minutes</option><option value="30" selected>30 minutes</option><option value="45">45 minutes</option><option value="60">1 hour</option><option value="90">90 minutes</option></select></label>
+  </div>
+</section>
 <section class="card">
   <h2><span class="num">1</span>Add your own Gemini API key</h2>
   <details><summary>How to get a key (2 minutes)</summary>
@@ -54,7 +70,21 @@
 </section>
 
 <form id="form" class="card">
-  <h2><span class="num">2</span>Upload your files</h2>
+  <h2><span class="num">2</span>Choose an exam profile and upload your files</h2>
+  <label>Study context<select id="exam-profile" name="exam_profile"><option value="general">Use my uploaded syllabus and paper pattern</option></select></label>
+  <p id="profile-status" class="mute" role="status">PriorKey will use your uploaded syllabus and paper pattern as the authority.</p>
+  <label id="exam-context-wrap" hidden><span id="exam-context-label">Exam context</span><input id="exam-context" name="exam_context" type="text" maxlength="300" autocomplete="off"></label>
+  <div id="profile-sources" class="profile-sources"></div>
+  <section id="score-tool" class="score-tool" hidden aria-labelledby="score-title">
+    <div><h3 id="score-title">Calculate a reported raw score</h3><p class="mute">This applies verified 2026 UPSC Prelims rules to counts you enter. It does not check your answers.</p></div>
+    <div class="score-grid">
+      <label>Paper<select id="score-component"></select></label>
+      <label>Correct<input id="score-correct" type="number" min="0" step="1" value="0"></label>
+      <label>Incorrect<input id="score-incorrect" type="number" min="0" step="1" value="0"></label>
+      <label>Unanswered<input id="score-unanswered" type="number" min="0" step="1" value="0"></label>
+    </div>
+    <button id="score-run" type="button" class="alt">Calculate score</button><p id="score-result" role="status"></p>
+  </section>
   <label>Old question papers (one PDF per year)<input type="file" name="papers" accept="application/pdf" multiple required></label>
   <label>Syllabus and paper pattern<input type="file" name="syllabus" accept="application/pdf" multiple required></label>
   <label>Notes (optional)<input type="file" name="notes" accept="application/pdf" multiple></label>
@@ -68,15 +98,27 @@
 </div>
 
 <section id="result" hidden>
-  <div id="sampletag" class="note" hidden><b>Sample only.</b> This is made-up data, not your files.</div>
-  <div class="card"><h2>Topics by past papers</h2><table><thead><tr><th>Topic</th><th>Asked in</th><th>Marks</th></tr></thead><tbody id="topics"></tbody></table></div>
-  <div class="card"><h2>Important questions</h2><div id="questions"></div></div>
-  <div class="card"><h2>Quick revision</h2><div id="revision"></div></div>
+  <div id="sampletag" class="note" hidden><b>Practice desk.</b> The paper trail below is made-up sample data, not your files.</div>
+  <section class="desk-heading"><div><p class="eyebrow">Your revision desk</p><h2>Spend today on one thing well.</h2></div><p id="exam-countdown" class="countdown"></p></section>
+  <div class="focus-layout">
+    <article class="focus-card">
+      <div class="focus-top"><span class="status-dot"></span><span id="focus-state">Today’s recall</span></div>
+      <h3 id="focus-topic">Loading the top topic…</h3>
+      <p id="focus-evidence"></p>
+      <p id="focus-action" class="focus-action"></p>
+      <button id="complete-review" type="button">Mark this review complete</button>
+      <p id="focus-foot" class="focus-foot">A topic comes back after 1, 3 and 7 days to help you check recall.</p>
+    </article>
+    <aside class="next-card"><h3>Coming back up</h3><p id="next-reviews" class="mute"></p><button id="reset-progress" class="text-button" type="button">Reset review marks</button></aside>
+  </div>
+  <div class="card evidence-card"><div class="section-heading"><div><p class="eyebrow">The paper trail</p><h2>Topics worth your time</h2></div><p>Past frequency helps prioritize. It never guarantees the next paper.</p></div><table><thead><tr><th>Topic and source trail</th><th>Distinct papers</th><th>Question appearances</th><th>Marks</th><th>Years</th><th>Priority</th></tr></thead><tbody id="topics"></tbody></table></div>
+  <div class="card"><h2>Revision questions</h2><div id="questions"></div></div>
+  <div class="card"><h2>Key concepts</h2><div id="revision"></div></div>
   <div id="warnings"></div>
-  <p class="mute">These are likely questions, not guaranteed ones. AI can make mistakes, so check answers with your book.</p>
+  <p class="mute">Topic frequency is a revision clue, not a prediction. AI can make mistakes; check answers with your source material. PriorKey has not independently verified these answers.</p>
   <button id="print" type="button" class="noprint">Save as PDF</button>
   <div id="tester" class="card"><h2>Check the match</h2>
-    <p>Upload a paper you did <b>not</b> use above to see how much the sheet covered.</p>
+    <p>Upload a paper you did <b>not</b> use above for an AI-estimated topic-coverage check. It does not verify answer correctness.</p>
     <input type="file" id="hidden" accept="application/pdf" aria-label="Unused paper">
     <button id="testbtn" type="button">Check match</button><div id="score" role="status"></div>
   </div>
