@@ -6,11 +6,14 @@ from pathlib import Path
 
 from fastapi import Depends, FastAPI, File, Form, Header, HTTPException, Request, UploadFile
 from fastapi.responses import FileResponse, JSONResponse
+from pydantic import BaseModel
 
 import ai
 import demo
+import exams
 import pay
 import rules
+import scoring
 
 app = FastAPI(title="PriorKey by Quantum Pillar", docs_url=None, redoc_url=None, openapi_url=None)
 WEB = Path(__file__).parent / "web"
@@ -147,6 +150,52 @@ def sample():
     return {"sample": True, "topics": rules.rank_topics(demo.QUESTIONS), **demo.SHEET}
 
 
+@app.get("/api/exams")
+def exam_profiles():
+    return {"profiles": exams.list_profiles()}
+
+
+@app.get("/api/exams/{profile_id}")
+def exam_profile(profile_id: str):
+    profile = exams.get_profile(profile_id)
+    if profile is None:
+        raise HTTPException(404, "That exam profile is not in the catalogue.")
+    return profile
+
+
+class ScoreSubmission(BaseModel):
+    component_id: str
+    correct: int
+    incorrect: int
+    unanswered: int
+
+
+@app.post("/api/exams/{profile_id}/score")
+def score_exam(profile_id: str, submission: ScoreSubmission):
+    profile = exams.get_profile(profile_id)
+    if profile is None:
+        raise HTTPException(404, "That exam profile is not in the catalogue.")
+    component = next((item for item in profile["components"] if item["id"] == submission.component_id), None)
+    if component is None or component.get("kind") != "objective" or "correct_marks" not in component:
+        raise HTTPException(409, "This paper has no verified automatic scoring rule in PriorKey.")
+    try:
+        result = scoring.score_objective(
+            correct=submission.correct,
+            incorrect=submission.incorrect,
+            unanswered=submission.unanswered,
+            question_count=component["question_count"],
+            correct_marks=component["correct_marks"],
+            incorrect_penalty=component["incorrect_penalty"],
+        )
+    except scoring.ScoringError as error:
+        raise HTTPException(422, str(error)) from error
+    result.update({"profile_id": profile_id, "component_id": component["id"], "component_name": component["name"]})
+    if component.get("qualifying"):
+        result["qualifying_marks"] = component["qualifying_marks"]
+        result["meets_qualifying_marks"] = result["raw_score"] >= component["qualifying_marks"]
+    return result
+
+
 def need_payments():
     if not pay.enabled():
         raise HTTPException(400, "Payments are not switched on.")
@@ -174,16 +223,30 @@ def analyse(
     notes: list[UploadFile] = File(default=[]),
     mode: str = Form("full"),
     language: str = Form("English"),
+    exam_profile: str = Form("general"),
+    exam_context: str = Form(""),
     ai_key: tuple = Depends(gemini),
 ):
     language = language if language in ("English", "Hindi", "Hinglish") else "English"
+    profile = exams.get_profile(exam_profile)
+    if profile is None:
+        raise HTTPException(422, "Choose an exam profile from the catalogue.")
+    if profile.get("context_label") and not exam_context.strip():
+        raise HTTPException(422, f"Add {profile['context_label'].lower()} before using this profile.")
+    if len(exam_context) > 300:
+        raise HTTPException(422, "Exam context must be 300 characters or fewer.")
     files = read_pdfs([("PAST PAPER", papers), ("SYLLABUS AND PATTERN", syllabus), ("NOTES", notes)])
-    questions = run_ai(ai.extract_questions, [f for f in files if f[0] != "NOTES"], *ai_key)
+    indexed_papers, paper_sources = rules.index_past_papers(files)
+    if not indexed_papers:
+        raise HTTPException(422, "Upload at least one past paper PDF.")
+    questions = run_ai(ai.extract_questions, indexed_papers, exam_profile, exam_context, *ai_key)
     if not questions:
         raise HTTPException(422, "No questions could be read from the old papers.")
-    ranked = rules.rank_topics(questions)
-    sheet = run_ai(ai.make_sheet, files, ranked, mode, language, *ai_key)
-    return {"sample": False, "topics": ranked, **sheet}
+    ranked = rules.rank_topics(questions, paper_sources)
+    if not ranked:
+        raise HTTPException(422, "No topic evidence could be tied to the uploaded questions.")
+    sheet = run_ai(ai.make_sheet, files, ranked, mode, language, exam_profile, exam_context, *ai_key)
+    return {"sample": False, "exam_profile": exam_profile, "topics": ranked, **sheet}
 
 
 @app.post("/api/test", dependencies=[Depends(limit), Depends(paid)])
