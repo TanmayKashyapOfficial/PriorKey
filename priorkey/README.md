@@ -19,9 +19,19 @@ In Razorpay, keep payment capture on Automatic. In Vercel add, then Redeploy:
 Use test keys (rzp_test_) first. Who paid is listed in Razorpay > Transactions > Payments.
 Changing RAZORPAY_KEY_SECRET signs everyone out; they can use Restore access.
 
+## Exam profiles and scoring boundaries
+- See `../EXAM_PLATFORM_AUDIT.md` for the architecture audit, official-source links, profile statuses, and remaining validation work; see `../GLOBAL_SUPPORT_MATRIX.md` for the requested worldwide coverage status.
+- `GET /api/exams` lists versioned exam profiles and their verification state. `GET /api/exams/{profile_id}` returns one profile.
+- Topic evidence separates appearances, distinct papers, years, and marks. Exact duplicate uploads are deduplicated by SHA-256; unresolved model-returned paper labels do not count as sourced recurrence.
+- `POST /api/exams/upsc-cse-prelims-2026/score` calculates a raw objective score from correct, incorrect, and unanswered counts for a 2026 paper component. It does not check answer correctness.
+- Other exam profiles do not expose scoring until their current rules are reviewed. Region-specific, course-specific, and institution-specific exams require those choices first.
+- Run the software test suite from the repository root: `python -m unittest discover -s tests -v`.
+- `../benchmarks/manifest.json` is intentionally empty until official sources, keys/rubrics, and independent reviewers are available. Software tests are not academic accuracy benchmarks.
+
 ## Limits to know
-- There is no login. A paid pass stored in one browser could be copied to another.
+- There is no login, database, persistent exam history, or full exam simulator yet. A paid pass stored in one browser could be copied to another.
 - The request limit is best-effort and resets when the server restarts.
+- AI answers are not independently verified. The unused-paper feature estimates question coverage only.
 - Read web/terms.html and web/privacy.html and change them to match how you really work.
 
 ## Run on your laptop

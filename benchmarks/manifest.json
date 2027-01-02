@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "benchmark_status": "not_yet_populated",
+  "question_records": [],
+  "metrics": null,
+  "policy": "No question or accuracy metric is recorded until an item has a verified source, year, syllabus version, official key or rubric, and independent review."
+}
